@@ -1,0 +1,37 @@
+1) Redução de carga
+    gonzalez2020
+    sweller1988cognitive
+2) Avaliação contínua
+    santos2023
+    Sanchez_Elez_2013
+    aguiar2023
+    oliveira2023
+    black1998
+    nicol2006
+3) Automatização
+    paiva2025
+    segundo2022criaccaoeaplicaccaoferramenta
+    zampirolli2021
+    barra2020
+    messer2023
+    zampirolli2020
+4) Flexibilização
+    BispoJr_Raabe_Matos_Maschio_Barbosa_Carvalho_Bittencourt_Duran_Falcao_2020
+    sbc2021metodologias
+    oliveira2023
+
+Kruskal-Wallis
+    sheskin2003, kruskal1952: teste identifica se existem pelo menos duas amostras com medianas diferentes entre si (múltiplas variáveis independentes)
+    dunn1964: método para avaliar as classes com medianas distintas dentro de amostras de várias classes
+    holm1979: ajuste no calculo do p-value dependendo da quantidade de classes comparadas
+    gonzalez2020: estudo sobre efeito da pandemia no resultado dos alunos, compara com Kruskal-Wallis e argumenta que o hábito de estudos dos alunos mudou, além das mudanças feitas nas avaliações; usa Mann-Whitney ao inves de dunn
+    dinno2015: argumenta que Dunn é o melhor método para seguir uma rejeição de Kruskal-Wallis e compara os métodos de ajuste
+    shaffer1995multiple, ludbrook1998multiple, aickin1996adjusting: argumentam superioridade do Holm sobre outros métodos de ajuste
+
+OLS
+    james2021
+    gelman2007
+
+Pandemia
+    souza2021
+    rosa2021

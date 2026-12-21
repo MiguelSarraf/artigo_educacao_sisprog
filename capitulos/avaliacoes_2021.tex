@@ -1,0 +1,37 @@
+Ao final do oferecimento de 2020, era sabido que o oferecimento de 2021 seria muito desafiador. Não apenas a pandemia ainda estaria em vigor e o ambiente virtual deveria ser devidamente adaptado, como deveriam ocorrer mudanças nas características legadas da disciplina.
+
+Primeiramente, na frente teórica, foi identificado que a avaliação estava excessivamente concentrada nas provas, podendo causar problemas aos alunos. Por isso, foi criada uma nova forma de avaliação, chamados de ``testinhos'', que eram aplicados 4 vezes ao longo do quadrimestre e consistiam de provas curtas (máximo de 30 minutos) com conteúdo teórico.
+
+Também passou-se a utilizar a plataforma \textit{Moodle} para orquestrar as avaliações por pares, o que permitiu que mais delas fossem realizadas ao longo do curso e facilitou em muito a manutenção das referências cruzadas entre as provas e correções. Não houve alteração nas provas.
+
+Na frente prática, porém, foi onde houve maiores alterações. Era evidente a necessidade de se abandonar a antiga implementação em \textit{Java}, que já estava muito tecnologicamente defasada, de revisar os experimentos para melhor adequá-los ao curso e de adequar a infraestrutura para o ambiente remoto.
+
+O primeiro problema abordado foi, naturalmente, o mais longo. Assim que, logo após a finalização do oferecimento de 2020, foi iniciado o desenvolvimento, pelo monitor, de uma nova MVN. Essa nova MVN, disponível em \cite{mvn}, foi desenvolvida unicamente em \textit{Python} e contém um simulador completo para o hardware, bem como uma interface de usuário similar à da implementação em \textit{Java} e um módulo MLR totalmente funcional. O desenvolvimento durou o resto do ano (cerca de 8 meses).
+
+Com a nova versão do MLR desenvolvida foi possível remover os experimentos relativos à implementação de códigos orientados à objeto, resquícios do formato antigo da disciplina. Essa remoção justificou a necessidade de reorganizar e renovar os experimentos. Também observou-se que, muitos dos laboratórios continham experimentos em excesso sobre o mesmo tema, acarretando em uma sobrecarga dos alunos no limitado tempo disponível para as aulas práticas, sem nenhum ganho relevante.
+
+Essas questões foram devidamente endereçadas nessa reestruturação, que culminou com a estrutura de tópicos da tabela \ref{tab:experimentos2021}, onde a maioria das aulas continham uma quantidade menor de implementações exigidas.
+
+\begin{table}[h]
+    \caption{Distribuição dos experimentos do laboratório em 2021}
+    \label{tab:experimentos2021}
+    \centering\footnotesize
+    \begin{tabular}{|l|c|}
+   	 \hline
+   	 \rowcolor{gray} \textbf{Tópico} & \textbf{Porcentagem}\\\hline
+   	 Introdução à UNIX & 20\% \\\hline
+   	 Máquinas de Turing & 10\% \\\hline
+   	 Programação em linguagem de máquina (MVN) & 40\% \\\hline
+   	 Programação em linguagem de montagem (ASM) & 30\% \\\hline
+    \end{tabular}
+\end{table}
+
+Por fim, era necessário permitir novamente que os alunos entregassem as atividades em um único local e que fosse possível realizar a correção automática dessas entregas, para que pudesse haver feedback em tempo real e o trabalho de correção fosse minimizado. Para este oferecimento, então, a plataforma \textit{Judge} foi configurada de forma a permitir acesso remoto de todos os usuários e os scripts de correção foram desenvolvidos usando uma mistura das linguagens \textit{Batch} e \textit{Python}, de acordo com a necessidade.
+
+Por fim, era preciso que houvesse um maior engajamento na execução do projeto final. Para isso decidiu-se trocar a proposta de implementação para uma proposta que fosse verdadeiramente interessante para os alunos e que pudesse introduzir conceitos e temáticas de disciplinas futuras.
+
+Foram então desenvolvidas 3 diferentes propostas de projeto: um chaveador de processos, um compilador de uma linguagem inventada (C- -) e um ambiente de execução para esse compilador. Entre essas três propostas, cada grupo, de até dois alunos, deveria escolher uma a ser implementada.
+
+Quanto à execução da disciplina, neste ano, o quadro docente contou com o acréscimo de um novo monitor,    
+% José Lucas de Melo Costa, que estava iniciando o 4° ano da faculdade e 
+que foi aluno do oferecimento de 2020. Ele dividiu as tarefas com o primeiro autor, possibilitando uma maior abrangência das atividades por eles realizadas.
