@@ -1,0 +1,37 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                   nota   R-squared:                       0.182
+Model:                            OLS   Adj. R-squared:                  0.168
+Method:                 Least Squares   F-statistic:                     13.10
+Date:                Tue, 22 Dec 2026   Prob (F-statistic):           3.96e-17
+Time:                        19:35:16   Log-Likelihood:                -1007.9
+No. Observations:                 481   AIC:                             2034.
+Df Residuals:                     472   BIC:                             2071.
+Df Model:                           8                                         
+Covariance Type:            nonrobust                                         
+==============================================================================================
+                                 coef    std err          t      P>|t|      [0.025      0.975]
+----------------------------------------------------------------------------------------------
+Intercept                      3.8649      0.298     12.978      0.000       3.280       4.450
+C(frente)[T.projeto]           0.5514      0.160      3.441      0.001       0.237       0.866
+C(frente)[T.prova]             2.3338      0.408      5.716      0.000       1.532       3.136
+C(frente)[T.teste_em_sala]    -1.3854      0.307     -4.519      0.000      -1.988      -0.783
+C(frente)[T.testinho]         -0.4549      0.276     -1.647      0.100      -0.998       0.088
+C(ano)[T.2021]                 1.2989      0.414      3.137      0.002       0.485       2.112
+C(ano)[T.2022]                 0.5031      0.389      1.294      0.196      -0.261       1.267
+C(ano)[T.2023]                 2.8386      0.594      4.781      0.000       1.672       4.005
+RC                             1.6931      0.364      4.648      0.000       0.977       2.409
+AC                             1.6300      0.436      3.737      0.000       0.773       2.487
+AA                             1.6835      0.311      5.419      0.000       1.073       2.294
+FT                             0.5514      0.160      3.441      0.001       0.237       0.866
+==============================================================================
+Omnibus:                      136.075   Durbin-Watson:                   1.889
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              308.444
+Skew:                          -1.471   Prob(JB):                     1.05e-67
+Kurtosis:                       5.594   Cond. No.                     3.16e+15
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The smallest eigenvalue is 9.38e-29. This might indicate that there are
+strong multicollinearity problems or that the design matrix is singular.

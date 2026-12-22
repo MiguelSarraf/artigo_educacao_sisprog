@@ -1,0 +1,230 @@
+import altair as alt
+import numpy as np
+from scipy.stats import t as t_student
+import io
+import sys
+import pandas as pd
+from statsmodels.stats.weightstats import DescrStatsW, CompareMeans
+from statsmodels.stats.diagnostic import kstest_normal
+import statsmodels.formula.api as smf
+from scipy.stats import kruskal
+import scikit_posthocs as sp
+from sklearn.linear_model import LinearRegression
+
+verboso = "-v" in sys.argv
+
+notas_2019 = pd.read_csv("notas_2019.csv", sep=";")
+notas_2020 = pd.read_csv("notas_2020.csv", sep=";")
+notas_2021 = pd.read_csv("notas_2021.csv", sep=";")
+notas_2022 = pd.read_csv("notas_2022.csv", sep=";")
+notas_2023 = pd.read_csv("notas_2023.csv", sep=";")
+
+if verboso:
+    print("Descritores das tabelas de notas\n")
+    print("2019:")
+    print(notas_2019.describe())
+    print("2020:")
+    print(notas_2020.describe())
+    print("2021:")
+    print(notas_2021.describe())
+    print("2022:")
+    print(notas_2022.describe())
+    print("2023:")
+    print(notas_2023.describe())
+
+avaliacoes = notas_2019.columns.tolist()
+p_lim = .05
+
+if verboso:
+    print(f"\nResultado do teste de Kruskal-Wallis para os dados (p_lim={100*p_lim}%):")
+
+resultado = {}
+data = {}
+for avaliacao in avaliacoes:
+  grupo_2019 = notas_2019[avaliacao].dropna().tolist()
+  grupo_2020 = notas_2020[avaliacao].dropna().tolist()
+  grupo_2021 = notas_2021[avaliacao].dropna().tolist()
+  grupo_2022 = notas_2022[avaliacao].dropna().tolist()
+  grupo_2023 = notas_2023[avaliacao].dropna().tolist()
+  stat, p = kruskal(grupo_2019, grupo_2020, grupo_2021, grupo_2022, grupo_2023)
+  data[avaliacao] = pd.DataFrame({
+      'nota': grupo_2019 + grupo_2020 + grupo_2021 + grupo_2022 + grupo_2023,
+      'grupo': (['2019']*len(grupo_2019) +
+                ['2020']*len(grupo_2020) +
+                ['2021']*len(grupo_2021) +
+                ['2022']*len(grupo_2022) +
+                ['2023']*len(grupo_2023))
+    })
+  if np.isnan(p):
+    stat, p = kruskal(grupo_2020, grupo_2021, grupo_2022, grupo_2023)
+    data[avaliacao] = pd.DataFrame({
+        'nota': grupo_2020 + grupo_2021 + grupo_2022 + grupo_2023,
+        'grupo': (['2020']*len(grupo_2020) +
+                  ['2021']*len(grupo_2021) +
+                  ['2022']*len(grupo_2022) +
+                  ['2023']*len(grupo_2023))
+      })
+  if np.isnan(p):
+    stat, p = kruskal(grupo_2021, grupo_2022, grupo_2023)
+    data[avaliacao] = pd.DataFrame({
+        'nota': grupo_2021 + grupo_2022 + grupo_2023,
+        'grupo': (['2021']*len(grupo_2021) +
+                  ['2022']*len(grupo_2022) +
+                  ['2023']*len(grupo_2023))
+      })
+  resultado[avaliacao] = p
+  if verboso:
+      print(f"\t{avaliacao}:\t {100*p:.8f}%")
+
+if verboso:
+    print(f"\nResultado da pos-avaliacao com Dunn (p_lim = {100*p_lim}%)")
+
+pvalues = {}
+for avaliacao in avaliacoes:
+  if resultado[avaliacao] < p_lim:
+    dunn = sp.posthoc_dunn(data[avaliacao], val_col='nota', group_col='grupo', p_adjust='holm')
+    pvalues[avaliacao] = dunn
+    if verboso:
+        print(f"{avaliacao}:\n{dunn}")
+
+if verboso:
+    print("Gerando mapas de calor do resultados do teste")
+chart_lookup = {}
+for avaliacao, dunn_df in pvalues.items():
+    # Reset index and melt the DataFrame for Altair compatibility
+    # The index and columns of dunn_df are the group (year) names
+    dunn_df_reset = dunn_df.reset_index().rename(columns={'index': 'Group1'})
+    melted_dunn = dunn_df_reset.melt(id_vars='Group1', var_name='Group2', value_name='P-value')
+
+    # Create the base chart
+    base = alt.Chart(melted_dunn).encode(
+        x=alt.X('Group2:N', title='', axis=alt.Axis(labelAngle=0)),
+        y=alt.Y('Group1:N', title='')
+    ).properties(
+        title=avaliacao.replace('_', ' ').capitalize()
+    )
+
+    # Add rectangles for the heatmap color
+    heatmap = base.mark_rect().encode(
+        color=alt.Color('P-value:Q',
+                        scale=alt.Scale(scheme='tealblues', reverse=True, domain=[0, 1]), # Lower P-value = darker color
+                        legend=alt.Legend(title='P-value')),
+        tooltip=[alt.Tooltip('Group1', title="Ano 1"), alt.Tooltip('Group2', title="Ano 2"), alt.Tooltip('P-value:Q', format='.4f')]
+    )
+
+    # Add text labels for the p-values
+    text = base.mark_text(size=15).encode(
+        text=alt.Text('P-value:Q', format='.4f'),
+        color=alt.value('black') # Set text color to black for readability
+    )
+
+    current_chart = heatmap + text
+    current_chart = current_chart.properties(width=500, height=500) # Standard size for other charts
+
+    chart_lookup[avaliacao] = current_chart
+
+# Prepare charts for layout
+ordered_charts = []
+for eval_name in avaliacoes: # Use the original order of 'avaliacoes'
+    if eval_name != 'final':
+        chart = chart_lookup.get(eval_name)
+        if chart: # Only add if the chart exists (i.e., Kruskal test was performed)
+            ordered_charts.append(chart)
+ordered_charts.append(chart_lookup.get("final"))
+
+# Create rows for the grid layout
+rows = []
+num_non_final = len(ordered_charts)
+
+# Group non-final charts into pairs for rows
+for i in range(0, num_non_final, 2):
+    row_charts = []
+    if i < num_non_final: # Add first chart in pair
+        row_charts.append(ordered_charts[i])
+    if i + 1 < num_non_final: # Add second chart in pair
+        row_charts.append(ordered_charts[i+1])
+
+    if row_charts: # Only add a row if it contains charts
+        rows.append(alt.hconcat(*row_charts))
+
+# Handle the last row, specifically placing 'final' chart at the bottom right
+last_row_charts = []
+if num_non_final % 2 != 0: # If there's an odd number of non-final charts, the last one goes to the left of 'final'
+    last_row_charts.append(ordered_charts[-1])
+
+if last_row_charts: # Only add this row if it contains charts
+    rows.append(alt.hconcat(*last_row_charts))
+
+# Concatenate all constructed rows vertically
+if rows:
+    final_layout = alt.vconcat(*rows)
+    final_layout
+else:
+    print("Sem dados para visualizar")
+final_layout.save("mapa_calor.png", ppi=200)
+
+if verboso:
+    print("Iniciando cálculo da importância de cada método")
+notas_2019=notas_2019.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2019["ano"]="2019"
+
+notas_2020=notas_2020.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2020["ano"]="2020"
+
+notas_2021=notas_2021.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2021["ano"]="2021"
+
+notas_2022=notas_2022.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2022["ano"]="2022"
+
+notas_2023=notas_2023.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2023["ano"]="2023"
+
+notas = pd.concat([notas_2019, notas_2020, notas_2021, notas_2022, notas_2023])
+
+metodos_mudanca = pd.DataFrame({
+    "ano": ["2020", "2021", "2021", "2022", "2022", "2022", "2023", "2023", "2023"],
+    "frente": ["laboratorio", "laboratorio", "projeto", "prova", "projeto", "testinho", "projeto", "testinho", "teste_em_sala"],
+    "RC": [1, 1, 0, 0, 1, 0, 0, 0, 0],
+    "AC": [0, 0, 0, 1, 0, 1, 0, 0, 0],
+    "AA": [1, 1, 0, 0, 0, 0, 0, 1, 1],
+    "FT": [0, 0, 1, 0, 1, 0, 1, 0, 0],
+    "anomalo": [False, False, True, False, False, False, False, False, False],
+  }
+)
+
+metodos_mudanca = metodos_mudanca.merge(notas, on=["ano", "frente"])
+
+if verboso:
+    print(f"Dados de análise:\n{metodos_mudanca}")
+
+dados = metodos_mudanca.drop("anomalo", axis=1)
+
+modelo = smf.ols(
+    "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
+    data=dados,
+)
+
+resultado = modelo.fit()
+saida = resultado.summary()
+with open("ols_geral.txt", "w") as arquivo:
+    arquivo.write(str(saida))
+
+if verboso:
+    print(f"Resultado da análise de importância com dados anômalos:\n{saida}")
+
+metodos_mudanca = metodos_mudanca[~metodos_mudanca["anomalo"]]
+dados = metodos_mudanca.drop("anomalo", axis=1)
+
+modelo = smf.ols(
+    "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
+    data=dados,
+)
+
+resultado = modelo.fit()
+saida = resultado.summary()
+with open("ols_sem_anomalos.txt", "w") as arquivo:
+    arquivo.write(str(saida))
+
+if verboso:
+    print(f"Resultado da análise de importância se dados anômalos:\n{saida}")
