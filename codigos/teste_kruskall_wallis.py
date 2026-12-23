@@ -2,7 +2,8 @@ import altair as alt
 import numpy as np
 from scipy.stats import t as t_student
 import io
-import sys
+import argparse
+import os
 import pandas as pd
 from statsmodels.stats.weightstats import DescrStatsW, CompareMeans
 from statsmodels.stats.diagnostic import kstest_normal
@@ -11,13 +12,26 @@ from scipy.stats import kruskal
 import scikit_posthocs as sp
 from sklearn.linear_model import LinearRegression
 
-verboso = "-v" in sys.argv
+parser = argparse.ArgumentParser()
 
-notas_2019 = pd.read_csv("notas_2019.csv", sep=";")
-notas_2020 = pd.read_csv("notas_2020.csv", sep=";")
-notas_2021 = pd.read_csv("notas_2021.csv", sep=";")
-notas_2022 = pd.read_csv("notas_2022.csv", sep=";")
-notas_2023 = pd.read_csv("notas_2023.csv", sep=";")
+parser.add_argument("-v", "--verboso", help="Mostra passo-a-passo os estágios do código", action="store_true")
+parser.add_argument("--dir-entrada", help="Diretório onde estão os arquivos de entrada", default="input")
+parser.add_argument("--dir-saida", help="Diretório onde serão escritos os arquivos de saída", default="output")
+
+args = parser.parse_args()
+
+verboso = args.verboso
+dir_entrada = args.dir_entrada
+dir_saida = args.dir_saida
+
+try:
+    notas_2019 = pd.read_csv(os.path.join(dir_entrada, "notas_2019.csv"), sep=";")
+    notas_2020 = pd.read_csv(os.path.join(dir_entrada, "notas_2020.csv"), sep=";")
+    notas_2021 = pd.read_csv(os.path.join(dir_entrada, "notas_2021.csv"), sep=";")
+    notas_2022 = pd.read_csv(os.path.join(dir_entrada, "notas_2022.csv"), sep=";")
+    notas_2023 = pd.read_csv(os.path.join(dir_entrada, "notas_2023.csv"), sep=";")
+except:
+    raise ValueError("Algum dos arquivos de entrada está faltando. Verifique se tem csv para todos os anos de 2019 a 2023")
 
 if verboso:
     print("Descritores das tabelas de notas\n")
@@ -161,7 +175,7 @@ if rows:
     final_layout
 else:
     print("Sem dados para visualizar")
-final_layout.save("mapa_calor.png", ppi=200)
+final_layout.save(os.path.join(dir_saida, "mapa_calor.png"), ppi=200)
 
 if verboso:
     print("Iniciando cálculo da importância de cada método")
@@ -207,7 +221,7 @@ modelo = smf.ols(
 
 resultado = modelo.fit()
 saida = resultado.summary()
-with open("ols_geral.txt", "w") as arquivo:
+with open(os.path.join(dir_saida, "ols_geral.txt"), "w") as arquivo:
     arquivo.write(str(saida))
 
 if verboso:
@@ -223,7 +237,7 @@ modelo = smf.ols(
 
 resultado = modelo.fit()
 saida = resultado.summary()
-with open("ols_sem_anomalos.txt", "w") as arquivo:
+with open(os.path.join(dir_saida, "ols_sem_anomalos.txt"), "w") as arquivo:
     arquivo.write(str(saida))
 
 if verboso:
