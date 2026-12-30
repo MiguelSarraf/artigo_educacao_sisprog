@@ -16,7 +16,9 @@ C_{a} +
 
 em que $Y_{oad}$ representa a nota obtida por um aluno (discente) $d$ na avaliação $a$ do oferecimento $o$. $RC_{oad}$, $AC_{oad}$, $AA_{oad}$ e $FT_{oad}$ são variáveis fictícias que representam a existência ou ausência da aplicação de cada uma das intervenções descritas na seção \ref{sec:direcionadores} e $\beta_{RC}$, $\beta_{AC}$, $\beta_{AA}$ e $\beta_{FT}$ os coeficientes que representam o seu efeito sobre a avaliação final, respectivamente. Os termos $C_o$ e $C_a$ correspondem aos efeitos fixos de controle do impacto inerente aos diferentes oferecimentos da disciplina e às distintas avaliações realizadas ao longo do período letivo. O termo $\beta_0$, por sua vez representa o viés geral da regressão e é o intercepto do modelo. Por fim, o termo $\varepsilon_{oad}$ é o erro geral da análise, i.e., o efeito relacionado ao conjunto dos fatores não explicáveis pelas outras variáveis.
 
-Alguns autores indicam a necessidade de se considerar os viéses específicos de cada estudante ao se estabelecer modelos preditivos de desempenho para mitigar efeitos de maior ou menor facilidade, disponibilidade para estudo ou outros fatores de caráter pessoal de cada aluno. Por isso, uma segunda modelagem do modelo de regressão foi desenvolvida, adicionando-se um termo $\gamma_d$ representativo do viés de cada aluno.
+A adoção de efeitos fixos para ano e avaliação permite reduzir vieses decorrentes de características específicas de cada semestre letivo ou de cada modalidade de avaliação, possibilitando estimar de forma mais consistente a associação entre cada intervenção e o desempenho observado. A utilização de modelos lineares para investigação de fatores associados ao desempenho acadêmico é amplamente consolidada na literatura estatística aplicada \cite{gelman2007,james2021} e vem sendo empregada em pesquisas recentes na área de educação para controlar simultaneamente múltiplos fatores intervenientes na análise de resultados acadêmicos \cite{karas2021}.
+
+Alguns autores ainda indicam a necessidade de se considerar os viéses específicos de cada estudante ao se estabelecer modelos preditivos de desempenho para mitigar efeitos de maior ou menor facilidade, disponibilidade para estudo ou outros fatores de caráter pessoal de cada aluno. Por isso, uma segunda modelagem do modelo de regressão foi desenvolvida, adicionando-se um termo $\gamma_d$ representativo do viés de cada aluno.
 
 \[
 Y_{oad} =
@@ -30,7 +32,5 @@ C_{a} +
 \gamma_d +
 \varepsilon_{oad}
 \]
-
-A adoção de efeitos fixos para ano e avaliação permite reduzir vieses decorrentes de características específicas de cada semestre letivo ou de cada modalidade de avaliação, possibilitando estimar de forma mais consistente a associação entre cada intervenção e o desempenho observado. A utilização de modelos lineares para investigação de fatores associados ao desempenho acadêmico é amplamente consolidada na literatura estatística aplicada \cite{gelman2007,james2021} e vem sendo empregada em pesquisas recentes na área de educação para controlar simultaneamente múltiplos fatores intervenientes na análise de resultados acadêmicos \cite{karas2021}.
 
 Por fim, ressalta-se que o objetivo do modelo de regressão não é estabelecer relações estritamente causais entre as intervenções e as notas obtidas pelos estudantes, mas estimar associações estatisticamente controladas entre as modificações implementadas e os resultados observados, complementando as conclusões obtidas pelos testes não paramétricos.
