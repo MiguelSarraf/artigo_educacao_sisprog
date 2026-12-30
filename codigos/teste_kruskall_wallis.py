@@ -179,66 +179,103 @@ final_layout.save(os.path.join(dir_saida, "mapa_calor.png"), ppi=200)
 
 if verboso:
     print("Iniciando cálculo da importância de cada método")
-notas_2019=notas_2019.melt().rename(columns={"variable":"frente", "value":"nota"})
+
+notas_2019["aluno"]="2019-"+notas_2019.index.astype(str)
+notas_2020["aluno"]="2020-"+notas_2020.index.astype(str)
+notas_2021["aluno"]="2021-"+notas_2021.index.astype(str)
+notas_2022["aluno"]="2022-"+notas_2022.index.astype(str)
+notas_2023["aluno"]="2023-"+notas_2023.index.astype(str)
+
+notas_2019=notas_2019.melt(["aluno"]).rename(columns={"variable":"frente", "value":"nota"})
 notas_2019["ano"]="2019"
 
-notas_2020=notas_2020.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2020=notas_2020.melt(["aluno"]).rename(columns={"variable":"frente", "value":"nota"})
 notas_2020["ano"]="2020"
 
-notas_2021=notas_2021.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2021=notas_2021.melt(["aluno"]).rename(columns={"variable":"frente", "value":"nota"})
 notas_2021["ano"]="2021"
 
-notas_2022=notas_2022.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2022=notas_2022.melt(["aluno"]).rename(columns={"variable":"frente", "value":"nota"})
 notas_2022["ano"]="2022"
 
-notas_2023=notas_2023.melt().rename(columns={"variable":"frente", "value":"nota"})
+notas_2023=notas_2023.melt(["aluno"]).rename(columns={"variable":"frente", "value":"nota"})
 notas_2023["ano"]="2023"
 
 notas = pd.concat([notas_2019, notas_2020, notas_2021, notas_2022, notas_2023])
 
-metodos_mudanca = pd.DataFrame({
-    "ano": ["2020", "2021", "2021", "2022", "2022", "2022", "2023", "2023", "2023"],
-    "frente": ["laboratorio", "laboratorio", "projeto", "prova", "projeto", "testinho", "projeto", "testinho", "teste_em_sala"],
-    "RC": [1, 1, 0, 0, 1, 0, 0, 0, 0],
-    "AC": [0, 0, 0, 1, 0, 1, 0, 0, 0],
-    "AA": [1, 1, 0, 0, 0, 0, 0, 1, 1],
-    "FT": [0, 0, 1, 0, 1, 0, 1, 0, 0],
-    "anomalo": [False, False, True, False, False, False, False, False, False],
+intervencoes_binario = pd.DataFrame({
+    "ano": ["2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023"],
+    "frente": ["laboratorio", "laboratorio", "laboratorio", "laboratorio", "laboratorio", "prova", "prova", "prova", "prova", "prova", "projeto", "projeto", "projeto", "projeto", "projeto", "testinho", "testinho", "testinho", "testinho", "testinho", "teste_em_sala", "teste_em_sala", "teste_em_sala", "teste_em_sala", "teste_em_sala"],
+    "RC": [0, 1, 1, 1, 1,  0, 0, 0, 0, 0,   0, 0, 0, 1, 1,   0, 0, 0, 0, 0,   0, 0, 0, 0, 0],
+    "AC": [0, 0, 0, 0, 0,  0, 0, 0, 1, 1,   0, 0, 0, 0, 0,   0, 0, 1, 1, 1,   0, 0, 0, 0, 0],
+    "AA": [0, 1, 1, 1, 1,  0, 0, 0, 0, 0,   0, 0, 0, 0, 0,   0, 0, 0, 0, 1,   0, 0, 0, 0, 1],
+    "FT": [0, 0, 0, 0, 0,  0, 0, 0, 0, 0,   0, 0, 1, 1, 1,   0, 0, 0, 0, 0,   0, 0, 0, 0, 0],
+    "anomalo": [False, False, False, True, False,   False, False, False, False, False,   False, False, True, False, False,  False, False, True, False, False,  False, False, False, False, False],
   }
 )
 
-metodos_mudanca = metodos_mudanca.merge(notas, on=["ano", "frente"])
-
-if verboso:
-    print(f"Dados de análise:\n{metodos_mudanca}")
-
-dados = metodos_mudanca.drop("anomalo", axis=1)
-
-modelo = smf.ols(
-    "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
-    data=dados,
+intervencoes_cumulativo = pd.DataFrame({
+    "ano": ["2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023", "2019", "2020", "2021", "2022", "2023"],
+    "frente": ["laboratorio", "laboratorio", "laboratorio", "laboratorio", "laboratorio", "prova", "prova", "prova", "prova", "prova", "projeto", "projeto", "projeto", "projeto", "projeto", "testinho", "testinho", "testinho", "testinho", "testinho", "teste_em_sala", "teste_em_sala", "teste_em_sala", "teste_em_sala", "teste_em_sala"],
+    "RC": [0, 1, 2, 2, 2,  0, 0, 0, 0, 0,   0, 0, 0, 1, 1,   0, 0, 0, 0, 0,   0, 0, 0, 0, 0],
+    "AC": [0, 0, 0, 0, 0,  0, 0, 0, 1, 1,   0, 0, 0, 0, 0,   0, 0, 1, 2, 2,   0, 0, 0, 0, 0],
+    "AA": [0, 1, 2, 2, 2,  0, 0, 0, 0, 0,   0, 0, 0, 0, 0,   0, 0, 0, 0, 1,   0, 0, 0, 0, 1],
+    "FT": [0, 0, 0, 0, 0,  0, 0, 0, 0, 0,   0, 0, 1, 2, 3,   0, 0, 0, 0, 0,   0, 0, 0, 0, 0],
+    "anomalo": [False, False, False, True, False,   False, False, False, False, False,   False, False, True, False, False,  False, False, True, False, False,  False, False, False, False, False],
+  }
 )
 
-resultado = modelo.fit()
-saida = resultado.summary()
-with open(os.path.join(dir_saida, "ols_geral.txt"), "w") as arquivo:
-    arquivo.write(str(saida))
+notas_intervencoes_binario = intervencoes_binario.merge(notas, on=["ano", "frente"])
+notas_intervencoes_binario = notas_intervencoes_binario[notas_intervencoes_binario["nota"].notnull()]
+
+notas_intervencoes_cumulativo = intervencoes_cumulativo.merge(notas, on=["ano", "frente"])
+notas_intervencoes_cumulativo = notas_intervencoes_cumulativo[notas_intervencoes_cumulativo["nota"].notnull()]
+
+def executa_regressao(dados, tipo):
+    dados = dados.drop("anomalo", axis=1)
+
+    if tipo == "ols":
+        dados = dados.drop("aluno", axis=1)
+        modelo = smf.ols(
+            "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
+            data=dados,
+        )
+    elif tipo == "mixedlm":
+        modelo = smf.mixedlm(
+            "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
+            data=dados,
+            groups=dados["aluno"]
+        )
+    else:
+        raise NotImplementedError("Tipo de modelo não suportado")
+
+    resultado = modelo.fit()
+    return resultado
+
+pesos = pd.DataFrame(columns = ["RC", "AC", "AA", "FT", "modelo", "anomalo", "intervencoes"])
+
+dados = [notas_intervencoes_binario, notas_intervencoes_cumulativo]
+for dado in range(len(dados)):
+    for tipo in ["ols", "mixedlm"]:
+        for anomalo in [True, False]:
+            notas = dados[dado]
+            dados_filtrado = notas[~notas["anomalo"]] if not anomalo else notas
+            resultado = executa_regressao(dados_filtrado, tipo)
+            saida = resultado.summary()
+            with open(os.path.join(dir_saida, f"{tipo}_{'com' if anomalo else 'sem'}_anomalos_intervencoes_{'presenca' if dado==0 else 'cumulativo'}.txt"), "w") as arquivo:
+                arquivo.write(str(saida))
+
+            if verboso:
+                print(f"Resultado da análise de importância com dados anômalos:\n{saida}")
+
+            pesos_modelo = resultado.params[resultado.params.index.isin(["RC", "AC", "AA", "FT"])].to_frame().T
+            pesos_modelo["modelo"] = tipo
+            pesos_modelo["anomalo"] = anomalo
+            pesos_modelo["intervencoes"] = 'presenca' if dado==0 else 'cumulativo'
+
+            pesos = pd.concat([pesos, pesos_modelo])
 
 if verboso:
-    print(f"Resultado da análise de importância com dados anômalos:\n{saida}")
+    print(f"Resumo dos pesos obtidos pelos modelos:\n{pesos}")
 
-metodos_mudanca = metodos_mudanca[~metodos_mudanca["anomalo"]]
-dados = metodos_mudanca.drop("anomalo", axis=1)
-
-modelo = smf.ols(
-    "nota ~ RC + AC + AA + FT + C(frente) + C(ano)",
-    data=dados,
-)
-
-resultado = modelo.fit()
-saida = resultado.summary()
-with open(os.path.join(dir_saida, "ols_sem_anomalos.txt"), "w") as arquivo:
-    arquivo.write(str(saida))
-
-if verboso:
-    print(f"Resultado da análise de importância se dados anômalos:\n{saida}")
+pesos.to_csv(os.path.join(dir_saida, "resumo_pesos.csv"), index=False)
